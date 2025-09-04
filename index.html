@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>💖 Love Quiz for My Sweetheart 💖</title>
+  <style>
+    :root {
+      --pink:#ff4d6d;
+      --pink2:#ff99b6;
+      --glass: rgba(255,255,255,0.08);
+    }
+    body{
+      font-family: system-ui, -apple-system, "Poppins", Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 50% -10%, #1a1a40 0%, #0d0d1a 60%, #090912 100%);
+      color:#fff; text-align:center; padding:32px 16px; min-height:100vh; overflow-x:hidden;
+    }
+    h1{
+      font-size: clamp(24px, 6vw, 44px);
+      margin: 0 0 12px;
+      color: var(--pink);
+      text-shadow: 0 0 15px var(--pink2);
+    }
+    .progress{height:12px; width:min(820px,90vw); margin:0 auto 22px; background:rgba(255,255,255,0.15); border-radius:20px; overflow:hidden;}
+    .progress-bar{height:100%; width:0%; background:linear-gradient(90deg, var(--pink), var(--pink2)); transition:width .4s ease;}
+    .card{
+      width:min(680px, 92vw); margin: 18px auto; padding:24px;
+      background:var(--glass); backdrop-filter: blur(12px);
+      border-radius:20px; box-shadow: 0 8px 25px rgba(0,0,0,.45); animation:fadeIn .5s ease;
+    }
+    .question{font-size: clamp(16px, 3.2vw, 22px); margin-bottom:16px;}
+    .options{display:flex; flex-wrap:wrap; gap:12px; justify-content:center;}
+    .options button{
+      background:linear-gradient(90deg, var(--pink), var(--pink2));
+      border:none; padding:12px 16px; border-radius:14px; color:#fff; cursor:pointer;
+      font-size:16px; box-shadow:0 4px 12px rgba(255,77,109,.4);
+      transition: transform .18s, box-shadow .18s, opacity .18s;
+    }
+    .options button:hover{ transform: translateY(-2px) scale(1.04); box-shadow:0 6px 18px rgba(255,77,109,.6); }
+    .options button:disabled{ opacity:.65; cursor:not-allowed; }
+    #result{ margin-top:12px; font-size:18px; font-weight:700; min-height:28px; }
+    .correct{ color:#9af5a2; }
+    .wrong{ color:#ffc2d3; }
+
+    /* Popup */
+    .popup{ display:none; position:fixed; inset:0; background:rgba(0,0,0,.85);
+      justify-content:center; align-items:center; text-align:center; z-index:10; animation:fadeIn .3s ease; padding:20px;}
+    .popup-content{
+      background: rgba(255,255,255,0.1); backdrop-filter: blur(15px);
+      padding: 26px; border-radius:20px; max-width:520px; color:#fff; box-shadow:0 0 25px rgba(255,77,109,.8);
+      animation: slideUp .25s ease;
+    }
+    .popup-content h2{ color:var(--pink2); margin:0 0 10px; }
+    .popup-content button{
+      margin-top:16px; background:linear-gradient(90deg,var(--pink),var(--pink2)); padding:10px 16px; border:none; border-radius:12px; color:#fff; cursor:pointer; font-size:16px;
+    }
+
+    /* Rewards */
+    .rewards ul{ text-align:left; list-style: none; padding:0; margin: 10px auto; max-width:420px; }
+    .rewards li{ padding:8px 12px; border-radius:10px; background: rgba(255,255,255,.06); margin:6px 0; }
+    .rewards li.won{ outline: 2px solid var(--pink2); box-shadow: 0 0 14px rgba(255,153,182,.55); }
+
+    /* Envelope letter */
+    .letter-stage{ margin-top:16px; }
+    .envelope{ position:relative; width:min(340px, 86vw); height:220px; margin: 12px auto 0; perspective:1000px; }
+    .envelope-front, .envelope-back{
+      position:absolute; inset:0; border-radius:10px; backface-visibility:hidden;
+    }
+    .envelope-front{
+      background: linear-gradient(160deg, #ff6b85, #ff5472);
+      z-index:2; transform-origin: bottom; transition: transform 1s ease;
+      box-shadow: 0 10px 25px rgba(255,84,114,.35);
+    }
+    .envelope.open .envelope-front{ transform: rotateX(-180deg); }
+    .letter{
+      position:absolute; left:12px; right:12px; top:18px; bottom:18px;
+      background:#fff; color:#333; border-radius:10px; padding:16px 16px 18px; text-align:left;
+      transform: translateY(100%); opacity:0; transition: transform 1s ease, opacity 1s ease; overflow:auto;
+    }
+    .envelope.open .letter{ transform: translateY(0); opacity:1; }
+    .letter p{ margin:8px 0; font-size:16px; line-height:1.55; }
+    .open-letter-btn{
+      margin-top:14px; background:linear-gradient(90deg,var(--pink),var(--pink2)); border:none; border-radius:14px; color:#fff; padding:12px 18px; cursor:pointer; font-size:16px;
+      box-shadow:0 6px 18px rgba(255,77,109,.45);
+    }
+
+    /* Floating hearts */
+    .hearts{ position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:1; }
+    .heart{ position:absolute; color:var(--pink); animation:float 8s linear infinite; opacity:.85; }
+    @keyframes float{ from{ transform: translateY(100vh) scale(.8); opacity:1; } to{ transform: translateY(-10vh) scale(1.4); opacity:0; } }
+    @keyframes fadeIn{ from{opacity:0} to{opacity:1} }
+    @keyframes slideUp{ from{ transform: translateY(40px); opacity:0 } to{ transform: translateY(0); opacity:1 } }
+  </style>
+</head>
+<body>
+  <h1>💖 For My Pretty lady 💖</h1>
+  <div class="progress"><div class="progress-bar" id="progress-bar"></div></div>
+
+  <div id="quiz-container" class="card">
+    <div id="question" class="question"></div>
+    <div class="options" id="options"></div>
+    <div id="result"></div>
+  </div>
+
+  <!-- Popup for extra messages -->
+  <div class="popup" id="popup">
+    <div class="popup-content">
+      <h2>💌 Special Message 💌</h2>
+      <p id="popup-text"></p>
+      <button onclick="closePopup()">Next ➡️</button>
+    </div>
+  </div>
+
+  <!-- Floating Hearts Layer -->
+  <div class="hearts" id="hearts"></div>
+
+  <script>
+    // --------- QUIZ DATA ---------
+    const questions = [
+      { sentence: "Our first trip outside India will be to beautiful ____ 🌍✈️",
+        options: ["Switzerland","New Zealand","Paris"],
+        answer: "New Zealand" },
+      { sentence: "I love you so much I would learn to be a great ____ for you 🍳❤️",
+        options: ["chef","singer","dancer"],
+        answer: "chef",
+        extraMessage: "Just kidding, I’ll be everything for you 💕" },
+      { sentence: "After a long hard day, when you are tired, I would ____ to make you happy 💖",
+        options: ["dance for you","massage you","buy you your fav food","all of the above"],
+        answer: "all of the above" },
+      { sentence: "My fav thing to do with you when I am alone is ____ 💞",
+        options: ["shopping","walk","admire you","just talk"],
+        answer: "admire you",
+        extraMessage: "I would do all your fav and fun things with you 💞 We will have a lot of laughter and fun 😘" },
+      { sentence: "When I am low, I would come running to you expecting you to ____ 💕",
+        options: ["give me a tight hug","give me some motivation","give me all your love"],
+        answer: "give me all your love",
+        extraMessage: "But hugs are also accepted 🤗❤️" },
+      { sentence: "My favorite late night craving is ____ 🌙",
+        options: ["pizza","burger","maggie"],
+        answer: "pizza",
+        extraMessage: "I crave for your smiles as well 💕" },
+      { sentence: "The thing that makes me smile instantly is ____ 😁❤️",
+        options: ["your smile","food","music"],
+        answer: "your smile" },
+      { sentence: "My favorite way to spend a day is ____ 🌞",
+        options: ["sleeping","with you","gaming"],
+        answer: "with you" },
+      { sentence: "If I had to choose one superpower, I would pick ____ 🦸",
+        options: ["flying","time travel","read mind"],
+        answer: "read mind",
+        extraMessage: "So that i read ur mind and I get everything for you and keep you the happiest person 💕" },
+      { sentence: "You are my ____ 💖",
+        options: ["best friend","whole happiness","world"],
+        answer: "whole happiness" }
+    ];
+
+    let currentQ = 0, score = 0;
+
+    // --------- RENDER QUESTION ---------
+    function loadQuestion() {
+      if (currentQ < questions.length) {
+        const q = questions[currentQ];
+        document.getElementById("question").innerText = q.sentence;
+
+        const optionsDiv = document.getElementById("options");
+        optionsDiv.innerHTML = "";
+        q.options.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.innerText = opt;
+          btn.onclick = () => checkAnswer(btn, opt);
+          optionsDiv.appendChild(btn);
+        });
+
+        document.getElementById("result").innerText = "";
+        document.getElementById("result").className = "";
+        document.getElementById("progress-bar").style.width = ((currentQ) / questions.length * 100) + "%";
+      } else {
+        showFinalResult();
+      }
+    }
+
+    // --------- CHECK ANSWER ---------
+    function checkAnswer(clickedBtn, selected) {
+      const q = questions[currentQ];
+
+      // Disable all buttons to prevent double clicks
+      [...document.querySelectorAll(".options button")].forEach(b => b.disabled = true);
+
+      const resultDiv = document.getElementById("result");
+      if (selected === q.answer) {
+        score++;
+        resultDiv.textContent = "✅ Correct! ❤️";
+        resultDiv.className = "correct";
+      } else {
+        resultDiv.textContent = "❌ Oops, not this one 💔 (Correct: " + q.answer + ")";
+        resultDiv.className = "wrong";
+      }
+
+      // Always show special message if present (even when wrong)
+      if (q.extraMessage) {
+        showPopup(q.extraMessage);
+        return; // advance after popup closes
+      }
+
+      setTimeout(() => { currentQ++; loadQuestion(); }, 1100);
+    }
+
+    // --------- POPUP ---------
+    function showPopup(message) {
+      document.getElementById("popup-text").innerText = message;
+      document.getElementById("popup").style.display = "flex";
+    }
+    function closePopup() {
+      document.getElementById("popup").style.display = "none";
+      currentQ++;
+      loadQuestion();
+    }
+
+    // --------- FINAL RESULT + REWARD ---------
+    function getRewardTier(sc){
+      if (sc === 10) return 5;
+      if (sc >= 8) return 3;
+      if (sc >= 5) return 1;
+      return 0;
+    }
+
+    function showFinalResult() {
+      const tier = getRewardTier(score);
+      const rewardText =
+        tier === 5 ? "🎁 You win 5 of your fav chocolates 🍫🍫🍫🍫🍫" :
+        tier === 3 ? "🎁 You win 3 chocolates 🍫🍫🍫" :
+        tier === 1 ? "🎁 You win 1 chocolate 🍫" :
+                     "😢 No chocolates… but always all my love ❤️";
+
+      const container = document.getElementById("quiz-container");
+      container.innerHTML = `
+        <h2>🎉 Quiz Completed 🎉</h2>
+        <p>You got <b>${score}</b> out of <b>${questions.length}</b> correct 💖</p>
+
+        <div class="rewards">
+          <h3>Rewards System 🎁</h3>
+          <ul>
+            <li class="${tier===5?'won':''}">10/10 → <b>5 chocolates</b> 🍫🍫🍫🍫🍫</li>
+            <li class="${tier===3?'won':''}">8 or 9 → <b>3 chocolates</b> 🍫🍫🍫</li>
+            <li class="${tier===1?'won':''}">5 to 7 → <b>1 chocolate</b> 🍫</li>
+            <li class="${tier===0?'won':''}">Less than 5 → <b>Only my love</b> ❤️</li>
+          </ul>
+        </div>
+
+        <h2 style="margin-top:8px;">${rewardText}</h2>
+        <button class="open-letter-btn" id="openLetterBtn">💌 Open My Letter 💌</button>
+
+        <div class="letter-stage" id="letterStage" style="display:none;">
+          <div class="envelope" id="envelope">
+            <div class="envelope-front"></div>
+            <div class="letter" id="letter">
+              <p>😘❤️ Bujju kanna,</p>
+              <p>U make me so happy 🌸✨ I am blessed to have u in my life 🙏💖</p>
+              <p>The questions & answers yella hakerodhu 🥺💭 it’s from my heart for u 💕</p>
+              <p>We will keep all our pinky promises 🤞💞 ok na? You’re my pyaar ❤️ and I am your sweet saheli 🥰</p>
+              <p>Yavglu henga ondaag erana, bujju kanna 😍</p>
+              <p>Yatish loves u sooo much 💕🔥 This is just a small effort 🌹</p>
+              <p>So… nen lil smile madtheya anta? 😊❤️</p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // attach event for the new button
+      document.getElementById("openLetterBtn").addEventListener("click", () => {
+        const stage = document.getElementById("letterStage");
+        stage.style.display = "block";
+        // small delay to trigger CSS transition
+        setTimeout(()=> document.getElementById("envelope").classList.add("open"), 350);
+        // scroll into view on mobile
+        stage.scrollIntoView({behavior:"smooth", block:"center"});
+      });
+
+      document.getElementById("progress-bar").style.width = "100%";
+    }
+
+    // --------- HEARTS ---------
+    function createHearts() {
+      const hearts = document.getElementById("hearts");
+      const heart = document.createElement("div");
+      heart.className = "heart";
+      heart.innerHTML = "❤️";
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.fontSize = (Math.random() * 20 + 14) + "px";
+      heart.style.animationDuration = (Math.random() * 4 + 6) + "s";
+      hearts.appendChild(heart);
+      setTimeout(() => heart.remove(), 10000);
+    }
+    setInterval(createHearts, 700);
+
+    // --------- START ---------
+    loadQuestion();
+  </script>
+</body>
+</html>
